@@ -1,0 +1,63 @@
+# Copy this file to .github/workflows/ettle-gate.yml in the repository that
+# holds your ettle record, then set the inputs below (or pass them when you
+# run it by hand). Make the "ettle gate" check required in branch protection
+# to block merges while the gate does not pass.
+name: ettle gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      root:
+        description: Directory holding the ettle workspace
+        default: .
+        type: string
+      project:
+        description: Project whose gate to check
+        required: true
+        type: string
+      to:
+        description: Target phase (leave empty for the project's next gate)
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  # Used on pull requests, where workflow_dispatch inputs are empty.
+  ETTLE_ROOT: ${{ inputs.root || '.' }}
+  ETTLE_PROJECT: ${{ inputs.project || 'integration' }}
+  ETTLE_TO: ${{ inputs.to || '' }}
+
+jobs:
+  gate:
+    name: ettle gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install ettle
+        run: pip install "git+https://github.com/darg-labs/ettle.git"
+      - name: Check the gate
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "## ettle status: $ETTLE_PROJECT"
+            echo '```'
+            ettle --root "$ETTLE_ROOT" status "$ETTLE_PROJECT"
+            echo '```'
+            echo "## ettle gate: $ETTLE_PROJECT${ETTLE_TO:+ -> $ETTLE_TO}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$ETTLE_TO" ]; then
+            ettle --root "$ETTLE_ROOT" gate check "$ETTLE_PROJECT" --to "$ETTLE_TO" --exit-code | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            ettle --root "$ETTLE_ROOT" gate check "$ETTLE_PROJECT" --exit-code | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          code=${PIPESTATUS[0]}
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
