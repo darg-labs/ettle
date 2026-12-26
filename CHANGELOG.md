@@ -7,6 +7,11 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+### Added
+
+- The JUnit XML connector imports test reports and records skipped test
+  cases as `inconclusive` evidence.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
