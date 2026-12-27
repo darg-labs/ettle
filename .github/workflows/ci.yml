@@ -87,3 +87,22 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude plugin validate integrations/claude-code
       - run: claude plugin validate .
+
+  ci-recipe:
+    name: CI recipe gate step (examples/ci)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Recipe gate step against delivery-pilot (exit 7, summary written)
+        env:
+          ETTLE_ROOT: examples/delivery-pilot
+          ETTLE_PROJECT: kerbside-pilot
+          ETTLE_TO: field
+        run: |
+          set +e
+          python -c "import subprocess,sys,yaml; w=yaml.safe_load(open('examples/ci/ettle-gate.yml')); s=next(x['run'] for x in w['jobs']['gate']['steps'] if x.get('name')=='Check the gate'); sys.exit(subprocess.run(['bash','-c',s]).returncode)"
+          test $? -eq 7
