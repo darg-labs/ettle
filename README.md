@@ -99,6 +99,10 @@ ettle status --all                 # every project, the interfaces, cross-projec
 ettle gate check integration --exit-code   # exit 7 if the next gate does not pass (for CI)
 ```
 
+For CI, copy [`examples/ci/ettle-gate.yml`](examples/ci/ettle-gate.yml) into
+`.github/workflows/`; see [docs/ci-gate.md](docs/ci-gate.md) for its inputs and
+branch-protection setup.
+
 A project's sources are listed in its `project.yaml`:
 
 ```yaml
