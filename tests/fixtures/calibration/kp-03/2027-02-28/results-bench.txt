@@ -1,0 +1,2 @@
+cam0:
+    reprojection error: [0.012, 0.003] +- [0.39, 0.40]

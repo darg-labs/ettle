@@ -1,0 +1,12 @@
+image_width: 640
+image_height: 480
+camera_name: bench_front
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [400.1, 0, 320, 0, 400.5, 240, 0, 0, 1]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [-0.01, 0.005, 0, 0, 0.001]

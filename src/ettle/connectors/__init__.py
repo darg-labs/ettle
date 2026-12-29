@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ettle.connectors.base import Connector, FetchResult, Record
+from ettle.connectors.calibration import CalibrationConnector
 from ettle.connectors.docs import DocsConnector
 from ettle.connectors.github import GitHubConnector
 from ettle.connectors.tables import BomConnector, CsvConnector
@@ -20,6 +21,7 @@ from ettle.workspace import SourceConfig
 REGISTRY: dict[str, type[Connector]] = {
     "docs": DocsConnector,
     "csv": CsvConnector,
+    "calibration": CalibrationConnector,
     "bom": BomConnector,
     "github": GitHubConnector,
     "worldir": WorldirConnector,

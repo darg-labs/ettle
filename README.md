@@ -122,6 +122,11 @@ sources:
   - {name: fleet-sim, type: waremax, path: sim/peak/report.json, scenario: sim/peak.yaml, pass_if: {sla_miss_rate: {lte: 0.05}}}
 ```
 
+If Kalibr or ROS already writes your calibration files, you can replace the
+calibrations CSV with a [calibration source](docs/design.md#calibration-files).
+Set validity periods and the reprojection limit in the project. A file alone
+does not give the robot a passing result.
+
 Facts that live in hosted tools (Jira, Drive, Confluence, Slack) come in through
 your coding agent instead: see [With coding agents](#with-coding-agents).
 

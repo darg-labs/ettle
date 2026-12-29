@@ -4,6 +4,8 @@
 
 ::: ettle.connectors.base
 
+::: ettle.connectors.calibration
+
 ::: ettle.connectors.docs
 
 ::: ettle.connectors.tables
