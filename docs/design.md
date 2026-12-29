@@ -219,12 +219,40 @@ Shipped in v0:
 | `graith` | graith receipts, or a bundle folder | a `graith/0.1` receipt becomes a `test_run` (stage `sim`) and the receipt as `evidence`; `pass_if` conditions on metric means give pass or fail (without them, `inconclusive`). A bundle folder with `graith.toml` adds a `model` for the skill |
 | `docs` | a markdown folder | every file becomes a `document`; front matter can declare one object, a list of objects, or a table in the body (`table: hazard`), which suits hazard logs and requirement lists; `kind:id` references in the text become links |
 | `csv` | any CSV, one object per row | header normalisation, dotted headers nest (`firmware.main`), list cells split on `;` |
+| `rosbag` | `metadata.yaml` in each bag folder | one `dataset` per bag, optionally linked to a `test_run` |
 | `bom` | a BOM CSV | knows common header spellings (Part No, MPN, Vendor, Lead time (weeks), Need by, ...) and status words (PO placed, in transit, delivered) |
 | `github` | issues and pull requests | through `gh api` (GET only), incremental by `updated_at`; `blocked` label; issues with a mapped label (for example `hazard`) also become lifecycle objects, with `key:value` labels as fields |
 
 Next, tracked on the roadmap: GitLab issues, a Jira-compatible CSV or JSON
-export, test-rig result formats (JUnit XML, ROS 2 bag metadata), and a
-semantic docs connector.
+export, JUnit XML and a semantic docs connector.
+
+### ROS 2 bags
+
+```yaml
+sources:
+  - name: bench
+    type: rosbag
+    path: bags
+    folder_pattern: "{robot}_{date}_{test}"
+```
+
+The connector reads `bags/*/metadata.yaml` without ROS. A bag folder such as
+`kp-01_20270208_BEN-031` becomes a dataset with that id. Its `uri` points to the
+folder. The `sha256` covers the original bytes of the metadata file only. The
+record keeps the metadata format `version`, `storage_identifier`, `duration_ns`,
+`starting_time_ns` since the Unix epoch, total `message_count` and `topics`
+with each name, type and message count. The connector never reads message files.
+
+The optional pattern matches the whole folder name. Each placeholder matches
+one non-empty field without underscores. Use `*` for arbitrary text. The example
+sets `robots` to `[kp-01]` and supplies just the `dataset` field of test run
+`BEN-031`. This can create a link-only test run. No test result or date is
+inferred. Use `{robot}_{date}_*` to omit the test link. Without a pattern or
+when the name does not match, only the dataset is recorded.
+
+If several bags name the same test, ettle warns and omits the ambiguous link.
+If a metadata file cannot be read or parsed, ettle warns and keeps processing
+other bags. A sync with warnings does not retire previously recorded objects.
 
 ### Imports through the agent's connectors
 
