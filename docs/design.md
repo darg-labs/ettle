@@ -219,6 +219,7 @@ Shipped in v0:
 | `graith` | graith receipts, or a bundle folder | a `graith/0.1` receipt becomes a `test_run` (stage `sim`) and the receipt as `evidence`; `pass_if` conditions on metric means give pass or fail (without them, `inconclusive`). A bundle folder with `graith.toml` adds a `model` for the skill |
 | `docs` | a markdown folder | every file becomes a `document`; front matter can declare one object, a list of objects, or a table in the body (`table: hazard`), which suits hazard logs and requirement lists; `kind:id` references in the text become links |
 | `csv` | any CSV, one object per row | header normalisation, dotted headers nest (`firmware.main`), list cells split on `;` |
+| `calibration` | Kalibr and ROS [calibration files](#calibration-files) | one calibration per YAML file, with an optional same-run report |
 | `bom` | a BOM CSV | knows common header spellings (Part No, MPN, Vendor, Lead time (weeks), Need by, ...) and status words (PO placed, in transit, delivered) |
 | `github` | issues and pull requests | through `gh api` (GET only), incremental by `updated_at`; `blocked` label; issues with a mapped label (for example `hazard`) also become lifecycle objects, with `key:value` labels as fields |
 
@@ -259,6 +260,53 @@ not that they match the source; that is the reviewer's job, and why each record
 links back to it. worldir and graith outputs need no mapping: `propose_import`
 and `ettle import --format worldir|graith` run the importers above and propose
 the result as a batch.
+
+### Calibration files
+
+```yaml
+sources:
+  - name: rig
+    type: calibration
+    path: calib
+    path_pattern: "{robot}/{date}"
+    validity: {camera: 180d, camera_imu: 90d, imu: 90d}
+    max_mean_reprojection_error_px: 0.5
+```
+
+These numbers illustrate a project policy. There are no default limits or
+periods. Under `path`, the first folders match `path_pattern` (shown with its
+default). Each placeholder takes one folder. For example,
+`calib/kp-03/2027-02-28/yard-imu.yaml` gives robot `kp-03` and performed date
+`2027-02-28`. More folders can follow the pattern. With the settings above,
+the IMU calibration is valid through `2027-05-29`. Omit a type to leave its
+`valid_until` unset.
+
+- A Kalibr `run-camchain.yaml` carries models, intrinsics and distortion
+  parameters for each camera. A chain with `T_cam_imu` is a `camera_imu`
+  calibration. An IMU file records the sampling rate, noise and random walk.
+- The report for `run-camchain.yaml` is `run-results-cam.txt`. Both
+  `run-camchain-imucam.yaml` and `run-imu.yaml` use `run-results-imucam.txt`.
+  The alternative names `camchain-run.yaml` and `imu-run.yaml` pair with
+  `results-run.txt`. Reports must be in the same folder. Use a distinct run
+  name for each calibration.
+- A ROS `ost.yaml` contributes the camera matrix, distortion model and
+  coefficients. It has no error report. Both ROS and camera-only Kalibr
+  records use type `camera`. The example's camera gate filters on
+  `camera_intrinsics`. Choose the type in your gate deliberately.
+
+For a reported `Reprojection error (cam0) [px]: mean 0.45, ...`, the example
+limit gives a pass. Every camera needs one finite, non-negative pixel mean.
+The largest mean is recorded as `mean_reprojection_error_px` and must be at
+or below the recorded `max_mean_reprojection_error_px`. Normalised residuals,
+per-axis values and missing corners cannot supply this measurement. Without
+both a measurement and a limit, `result` stays unset. This checks reprojection
+for the run, including a paired IMU. It does not measure IMU drift or establish
+that a robot is safe to operate.
+
+`artifact` and `sha256` identify the YAML file. `report` and `report_sha256`
+identify its supporting text file. The id follows the source name and file
+path. Removing a report withdraws the result on sync. Removing the YAML file
+retires the calibration after a complete scan. An unreadable source stops sync.
 
 ## 6. The snapshot
 

@@ -1,0 +1,11 @@
+Calibration results
+===================
+
+Normalized Residuals
+----------------------------
+Reprojection error (cam0):     mean 0.12, median 0.11, std: 0.07
+
+Residuals
+----------------------------
+Reprojection error (cam0) [px]:     mean 0.45, median 0.42, std: 0.17
+Gyroscope error (imu0) [rad/s]:      mean 0.005, median 0.004, std: 0.002

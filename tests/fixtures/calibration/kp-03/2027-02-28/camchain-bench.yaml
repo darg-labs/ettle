@@ -1,0 +1,6 @@
+cam0:
+  camera_model: pinhole
+  intrinsics: [402.1, 402.2, 320.2, 240.4]
+  distortion_model: radtan
+  distortion_coeffs: [-0.03, 0.008, 0.001, -0.001]
+  resolution: [640, 480]
