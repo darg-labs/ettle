@@ -1,0 +1,31 @@
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: mcap
+  duration: {nanoseconds: 1250000000}
+  starting_time: {nanoseconds_since_epoch: 1802952000987654321}
+  message_count: 5
+  topics_with_message_count:
+    - topic_metadata:
+        name: /imu
+        type: sensor_msgs/msg/Imu
+        serialization_format: cdr
+        offered_qos_profiles: []
+        type_description_hash: ""
+      message_count: 3
+    - topic_metadata:
+        name: /cmd_vel
+        type: geometry_msgs/msg/Twist
+        serialization_format: cdr
+        offered_qos_profiles: []
+        type_description_hash: ""
+      message_count: 2
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths: [run_0.mcap]
+  files:
+    - path: run_0.mcap
+      duration: {nanoseconds: 1250000000}
+      starting_time: {nanoseconds_since_epoch: 1802952000987654321}
+      message_count: 5
+  custom_data: {}
+  ros_distro: jazzy

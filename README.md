@@ -28,7 +28,7 @@
   has, maps what it read to ettle's schema following
   [the recipes](docs/agent-connectors.md), and proposes it as one batch that a
   person approves; every imported record keeps its source. Native read-only
-  connectors (markdown, CSV, BOM, GitHub, and the JSON of
+  connectors (markdown, CSV, BOM, GitHub, ROS 2 bag metadata, and the JSON of
   [worldir](https://github.com/darg-labs/worldir),
   [graith](https://github.com/darg-labs/graith),
   [haud](https://github.com/darg-labs/haud) and
@@ -115,6 +115,7 @@ sources:
   - {name: docs, type: docs, path: docs}              # markdown: front matter and tables
   - {name: bom, type: bom, path: bom.csv}             # Part No, Qty, Vendor, Lead time (weeks), ...
   - {name: calibrations, type: csv, kind: calibration, path: calibrations.csv}
+  - {name: runs, type: rosbag, path: bags, folder_pattern: "{robot}_{date}_*"}
   - {name: tracker, type: github, repo: your-org/your-robot, kind_labels: {hazard: hazard}}
   - {name: cad, type: worldir, path: worldir/*.json, priority: must, verification: [bench]}
   - {name: evals, type: graith, path: receipts/*.json, pass_if: {violation_pct: {lte: 0}}}
@@ -327,8 +328,10 @@ log. There is no automatic approval tier.
 
 - The GitHub connector is tested against saved responses and a mocked `gh`, not
   against a live repository in CI.
-- No native GitLab, Jira-compatible export, Google Drive or test-rig (JUnit,
-  ROS 2 bag) connectors yet. Hosted tools come in through an agent's own
+- The [ROS 2 bag connector](docs/design.md#ros-2-bags) reads metadata only.
+  It cannot verify the recording or infer whether a test passed.
+- No native GitLab, Jira-compatible export, Google Drive or JUnit XML
+  connectors yet. Hosted tools come in through an agent's own
   connectors and `propose_batch`; that path depends on the agent following the
   recipes, and ettle can only check that the records are valid, not that they
   match the source.

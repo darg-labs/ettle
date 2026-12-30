@@ -7,6 +7,10 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+### Added
+
+- The ROS 2 bag connector reads `metadata.yaml` without opening the recordings.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
